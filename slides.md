@@ -1077,73 +1077,11 @@ From the paper
 layout: default
 ---
 
-# Weight Aggregation (Paper)
-
-<v-clicks>
-
-Embedding weights in the trie
-
-- Each node stores aggregate weight
-$$agg_w(v) = Σ w(a) for a ∈ subtree(v)$$
-
-- On weight update $Δ$:
-1. Apply transform to atom
-2. Propagate $Δ$ up to root
-3. Use fetch_add on each ancestor $(O(trie depth))$
-
-- Sampling:
-1. Start with $r ~ U(0, agg_w(root))$
-2. Scan children, subtract $agg_w$
-3. When $r < agg_w(child) → descend$
-4. Repeat until leaf
-
-**Cost**: $O(trie depth)$ amortized per update
-
-**TODO**: Implement in WeightedMap
-
-</v-clicks>
-
----
-layout: center
-class: text-center
----
-
-# Summary
-
----
-layout: default
----
-
-# Current State
-
-<v-clicks>
-
-## Implemented
-- ✅ Trait-based architecture for extensibility
-- ✅ Generic type system (Engine, Operation, Header)
-- ✅ Observer pattern for operation management
-- ✅ Two-thread concurrency pipeline
-- ✅ Message passing via MPSC channels
-- ✅ Arc-based shared atom access
-
-## Limitations
-- Single atom processing per spawn
-- Single traversal engine at a time
-- Operations owned by WAS, not engines
-- Sequential operation execution
-- No weight aggregation in map yet
-
-</v-clicks>
-
----
-layout: default
----
-
 # Future Direction
 
 <v-clicks>
 
-## Planned Improvements
+# Planned Improvements
 
 1. **Multiple Engines** - Each in own thread, own operations
 2. **Engine Observers** - Engines emit events, ops subscribe
@@ -1182,12 +1120,15 @@ class: text-center
 
 ---
 
-## Our Questions!!!
+# Our Questions!!!
+
 <v-clicks>
+    
 - Should there be multiple traversals coupled with operations? 
-- What/Where are these operations (maintenance kernels–importance updating, freshness de-
+- What/Where are these operations (importance updating, freshness de-
 cay, cache eviction, etc.)?
 - Is a single weight sufficient?
+    
 </v-clicks>
 
 ---
@@ -1229,3 +1170,19 @@ layout: end
 </div>
 
 </div>
+
+---
+
+# MeTTa-KG
+## A UI based MORK for Symbolic AI
+
+A different approach on using MORK for knowledge graph processing
+
+[**🚀 Explore the Demo**](http://localhost:8000/)
+
+<br>
+Download with single binary installer
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/arist76/MeTTa-KG/releases/download/v0.1.0/metta-kg-installer.sh | sh
+metta-kg
+```
