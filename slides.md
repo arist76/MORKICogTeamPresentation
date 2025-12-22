@@ -51,7 +51,7 @@ In a massive **Atomspace**, background tasks (forgetting, caching, spreading act
 
 <v-clicks>
 
-A **PathMap** is a "trie" (a prefix tree). Ben Goertzel(hi 👋 ben) suggests adding a single 64-bit counter to every branch (node) in this tree.
+A **PathMap** is a "trie" (a prefix tree). Ben Goertzel suggests adding a single 64-bit counter to every branch (node) in this tree.
 
 </v-clicks>
 
@@ -128,6 +128,10 @@ One problem with above approach is it assumes that the PathMap stores Atoms at l
 	$$agg w(v)=w(v_{self})+\sum agg w(child)$$
 
 Where $w(v_{self})$ is the weight of the atom itself. With this the random walk becomes
+    
+</v-clicks>
+
+<v-clicks>
 
 1. **Generate r** based on the aggregate weight of the current node.
 2. **Check Self:** Is $r<w(vself)$?
@@ -268,8 +272,14 @@ where
 
 ::right::
 
+<div class="h-18">
+</div>
+
+<v-clicks>
+
 Current implementation of PathMap in MORK
-```rust
+    
+```rust {all|5}
 pub struct ServerSpace {
     /// The global symbol table used by the primary map
     global_symbol_table: bucket_map::SharedMappingHandle,
@@ -279,8 +289,23 @@ pub struct ServerSpace {
     pub(crate) status_map: StatusMap,
     /// Guard to ensure high-level operations can be atomic
     permission_guard: Mutex<()>,
+    
 }
 ```
+<v-clicks>
+        
+The Only update MORK needs to do is call get_map() on was.
+```diff
+pub struct ServerSpace {
+    ...
+-   primary_map: ZipperHeadOwned<()>,
++   primary_map: WeightedAtomSweep::spawn() // Returns a ZipperHeadOwned 
+    ...
+}
+```
+</v-clicks>
+
+</v-clicks>
 
 ---
 layout: center
@@ -302,11 +327,12 @@ layout: default
 
 ## Core Interface
 
-```rust {all|2|3|all}
+```rust {all|2|5|all}
 pub trait TransversalEngine<H: AtomHeader> {
     fn next_atom(
         &self,
-        zipper: ReadZipperTracked<H>
+        // focused on the root
+        zipper: ReadZipperTracked<H>  
     ) -> Result<AtomPosition, impl Error>;
 }
 ```
@@ -403,7 +429,7 @@ layout: default
 
 ## Basic Operation
 
-```rust {all|2|3|all}
+```rust {all|4-7|all}
 pub trait Operation<H: AtomHeader> {
     fn name(&self) -> &str;
 
@@ -563,7 +589,7 @@ layout: default
 
 # Concurrency Implementation
 
-```rust {all|2|5-10|13-19|all}
+```rust {all|2|5-10|8|9|13-19|15|16-18|17|all}
 pub fn spawn(self) -> Arc<ZipperHeadOwned<H>> {
     let (atom_sender, atom_receiver) = mpsc::channel::<AtomPosition>();
 
@@ -587,32 +613,6 @@ pub fn spawn(self) -> Arc<ZipperHeadOwned<H>> {
     self.map.into_inner()
 }
 ```
-
----
-layout: default
----
-
-# Concurrency Primitives
-
-<v-clicks>
-
-## Message Passing
-- `mpsc::channel<AtomPosition>` - Multi-producer, single-consumer
-- Sends atom paths from traversal to operations
-- Unbounded channel (for now)
-
-## Atomic Reference Counting
-- `Arc<T>` - Thread-safe reference counting
-- `Arc<TransversalEngine>` - Shared traversal strategy
-- `Arc<AtomPosition>` - Shared atom path across operations
-
-## Thread Safety
-- All components are `Send + Sync`
-- No shared mutable state (functional zipper model)
-- Lock-free PathMap access via zippers
-
-</v-clicks>
-
 ---
 layout: default
 ---
@@ -623,20 +623,27 @@ Lock-free concurrent access from paper
 
 <v-clicks>
 
-```
-1. Worker clones current root pointer (Arc clone, no copy)
+1. Traversal worker clones current root pointer (Arc clone, no copy)
 2. Transform mutates atom in local zipper → delta tree
-3. Worker merges delta atomically via CAS
-4. On CAS failure: retry with new root
-```
+3. Worker merges delta atomically via The zipper system
+4. On merge failure: retry with new root
 
+</v-clicks>
+
+    
 ## Benefits
 
+<v-clicks>
+        
 - **No locks** - Each reader gets consistent view
 - **Isolated mutations** - Changes in local zipper
 - **Atomic publication** - Single CAS operation
 - **Retry logic** - Automatic conflict resolution
 
+</v-clicks>
+
+<v-clicks>
+    
 ## Current Implementation
 
 - Uses `ReadZipperTracked<H>` for traversal
