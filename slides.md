@@ -11,7 +11,7 @@ drawings:
 # Weighted Atom Sweeps (WAS)
 ### Efficient Background Processing in Large Knowledge Graphs
 <br>
-Ben Goertzel's Concept | Rust Implementation | High-Performance AI
+Ben Goertzel's Concept  |  Rust Implementation  |  High-Performance AI
 
 ---
 
@@ -20,12 +20,25 @@ Ben Goertzel's Concept | Rust Implementation | High-Performance AI
 <v-clicks>
 
 In a massive **Atomspace**, background tasks (forgetting, caching, spreading activation) shouldn't be a linear crawl.
+    
+</v-clicks>
 
+<v-clicks>
+    
 - **Selective Attention**: Visit "important" Atoms more frequently.
 - **The Weight $w(a)$**: Every Atom has a significance value.
 - **Sampling, Not Iterating**: Instead of a list, we treat the database as a distribution.
+   
+</v-clicks>
 
+<v-clicks>
+    
 **Common Use Cases:**
+    
+</v-clicks>
+
+<v-clicks>
+    
 - **Importance Decay**: Modeling "forgetting" by reducing Short-Term Importance (STI).
 - **Spreading Activation (ECAN)**: Moving "energy" through the graph.
 - **Cache Management**: Identifying stale data for eviction.
@@ -40,14 +53,20 @@ In a massive **Atomspace**, background tasks (forgetting, caching, spreading act
 
 A **PathMap** is a "trie" (a prefix tree). Ben Goertzel(hi 👋 ben) suggests adding a single 64-bit counter to every branch (node) in this tree.
 
+</v-clicks>
+
+<v-clicks>
+    
 - **The Weight**: Each node v stores the sum of all weights in its entire sub tree:
 
     $$\text{agg } w(v) = \sum_{a \in \text{subtree}(v)} w(a)$$
 
 - **The Benefit:** To find an Atom to process, you don't have to search the whole database. You start at the root and "roll the dice." By looking at the aggregate weights of the children, you can quickly navigate down the branch that contains the most "weight" or interest.
-<br>
-<br>
-<br>
+    
+</v-clicks>
+
+<v-clicks>
+    
 WAS has two main components:
 - Traversal engines
 - Transformation operations
@@ -70,14 +89,30 @@ text-align: center
 <v-clicks>
 
 Imagine the **PathMap** as a tree where every leaf is an Atom. Each branch (node) has a label showing the total weight of all Atoms beneath it.
+    
+</v-clicks>
+
+<v-clicks>
 
 1. **Generate a Random Target:** The worker picks a random number r between 0 and the **Total Weight** of the entire database (the root's weight).
 2. **The Descent:**
-    - Starting at the root, the worker looks at the weights of the children nodes.
-    - It subtracts each child's weight from r one by one.
-    - When r becomes less than the weight of a specific child, the worker "descends" into that branch.
+    
+</v-clicks>
+
+<v-clicks>
+
+- Starting at the root, the worker looks at the weights of the children nodes.
+- It subtracts each child's weight from r one by one.
+- When r becomes less than the weight of a specific child, the worker "descends" into that branch.
+<br>
+
+</v-clicks>
+    
+<v-clicks>
+        
 3. **The Leaf:** This process repeats until the worker hits a leaf (an Atom).
 4. **Transformation:** The worker performs the task (like updating importance) on that specific Atom.
+
 
 </v-clicks>
 
@@ -90,15 +125,15 @@ Imagine the **PathMap** as a tree where every leaf is an Atom. Each branch (node
 One problem with above approach is it assumes that the PathMap stores Atoms at leaves. but Atoms can be found at every stage of the PathMap which can be skipped by the algorithm
 
 - The solution
-		`$$agg w(v)=w(v_{self})+\sum agg w(child)$$`
+	$$agg w(v)=w(v_{self})+\sum agg w(child)$$
 
-Where `$$w(v_{self})$$` is the weight of the atom itself. With this the random walk becomes
+Where $w(v_{self})$ is the weight of the atom itself. With this the random walk becomes
 
 1. **Generate r** based on the aggregate weight of the current node.
-2. **Check Self:** Is r<w(vself​)?
+2. **Check Self:** Is $r<w(vself)$?
     - **If Yes:** Stop here. You have selected the Atom at this internal node. Transform it and finish the walk.
     - **If No:** Subtract w(vself​) from r and proceed to check the children.
-3. **Check Children:** Continue the subtraction logic with the branches (r−w(child1​), etc.) as described before.
+3. **Check Children:** Continue the subtraction logic with the branches $(r−w(child1), etc.)$ as described before.
 
 </v-clicks>
 
@@ -109,11 +144,12 @@ Where `$$w(v_{self})$$` is the weight of the atom itself. With this the random w
 <v-clicks>
 
 - **Trie Partitioning:** Slices the PathMap at a fixed depth (e.g., 4–6 bytes) into **Sub tree Chunks**.
-- **Priority Queue:** Chunks are managed in a lock-free queue and sorted by a **Score Function s(c)**:
-    - **Importance:** s(c)=agg w(c) (Visit high-weight areas).
-    - **Age:** s(c)=t-now​−t-last​ (Visit neglected areas).    
+- **Priority Queue:** Chunks are managed in a lock-free queue and sorted by a **Score Function $s(c)$**:
+    - **Importance:** $s(c)=agg w(c)$ (Visit high-weight areas).
+    - **Age:** $s(c)=t_{now} − t_{last}$ (Visit neglected areas).    
 - **Worker Batches:** Threads "Pop" a chunk and process **256–2048 Atoms** in a single pass.
-- **Performance Gains:** * **Cache Locality:** Drastically reduces memory latency by keeping data in L1/L2 cache.
+- **Performance Gains:**  
+    - **Cache Locality:** Drastically reduces memory latency by keeping data in L1/L2 cache.
     - **Near-Linear Scaling:** Minimizes queue churn and allows multiple cores to work without locking.
 
 </v-clicks>
@@ -183,10 +219,17 @@ graph TB
     WAS --> OP
     WAS --> WM
 
-    style WAS fill:#4a90e2
-    style TE fill:#7ed321
-    style OP fill:#f5a623
-    style WM fill:#bd10e0
+    %% WAS: Blue (White text)
+    style WAS fill:#4a73a0,stroke:#345171,stroke-width:2px,color:#fff
+    
+    %% TE: Green (White text)
+    style TE fill:#6d8c56,stroke:#4e643d,stroke-width:2px,color:#fff
+    
+    %% OP: Orange (Black text for high contrast)
+    style OP fill:#c0853d,stroke:#8e622d,stroke-width:2px,color:#000
+    
+    %% WM: Purple (White text)
+    style WM fill:#8e6a9e,stroke:#664c71,stroke-width:2px,color:#fff
 ```
 
 </div>
@@ -197,11 +240,9 @@ graph TB
 layout: two-cols
 ---
 
-# Type System
+# Weighted Atom Sweeps (WAS) Core Type
 
 Generic over three parameters
-
-::right::
 
 ```rust
 pub struct WeightedAtomSweep<T, O, H>
@@ -224,6 +265,22 @@ where
 - `H`: Atom header metadata
 
 </v-clicks>
+
+::right::
+
+Current implementation of PathMap in MORK
+```rust
+pub struct ServerSpace {
+    /// The global symbol table used by the primary map
+    global_symbol_table: bucket_map::SharedMappingHandle,
+    /// ZipperHead for accessing the primary map
+    primary_map: ZipperHeadOwned<()>,
+    /// ZipperHead for accessing status and permissions associated with paths
+    pub(crate) status_map: StatusMap,
+    /// Guard to ensure high-level operations can be atomic
+    permission_guard: Mutex<()>,
+}
+```
 
 ---
 layout: center
@@ -1019,55 +1076,23 @@ layout: default
 
 Embedding weights in the trie
 
-```rust
-// Each node stores aggregate weight
-agg_w(v) = Σ w(a) for a ∈ subtree(v)
+- Each node stores aggregate weight
+$$agg_w(v) = Σ w(a) for a ∈ subtree(v)$$
 
-// On weight update Δ:
+- On weight update $Δ$:
 1. Apply transform to atom
-2. Propagate Δ up to root
-3. Use fetch_add on each ancestor (O(trie depth))
+2. Propagate $Δ$ up to root
+3. Use fetch_add on each ancestor $(O(trie depth))$
 
-// Sampling:
-1. Start with r ~ U(0, agg_w(root))
-2. Scan children, subtract agg_w
-3. When r < agg_w(child) → descend
+- Sampling:
+1. Start with $r ~ U(0, agg_w(root))$
+2. Scan children, subtract $agg_w$
+3. When $r < agg_w(child) → descend$
 4. Repeat until leaf
-```
 
-**Cost**: O(trie depth) amortized per update
+**Cost**: $O(trie depth)$ amortized per update
 
 **TODO**: Implement in WeightedMap
-
-</v-clicks>
-
----
-layout: default
----
-
-# Use Cases
-
-Atom-wise maintenance kernels
-
-<v-clicks>
-
-## ECAN (Economic Attention Networks)
-- Short-term importance (STI) decay
-- Long-term importance (LTI) updates
-- Attention spreading
-- Importance-weighted sampling
-
-## Predictive Coding Networks
-- Inference passes on embedded neural nets
-- Prediction error minimization
-- Hebbian learning updates
-- Activation propagation
-
-## General Maintenance
-- Cache eviction based on access patterns
-- Freshness decay for temporal reasoning
-- Garbage collection
-- Statistics gathering
 
 </v-clicks>
 
@@ -1141,10 +1166,22 @@ class: text-center
 <div class="pt-12 text-sm">
 
 **Repository**: weighted-atom-sweep
+<br>
 **Paper**: "Using PathMap as a Sampling Tree for Weighted Atom Sweeps"
+<br>
 **Author**: Ben Goertzel (July 19, 2025)
 
 </div>
+
+---
+
+## Our Questions!!!
+<v-clicks>
+- Should there be multiple traversals coupled with operations? 
+- What/Where are these operations (maintenance kernels–importance updating, freshness de-
+cay, cache eviction, etc.)?
+- Is a single weight sufficient?
+</v-clicks>
 
 ---
 layout: end
