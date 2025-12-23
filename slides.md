@@ -176,7 +176,9 @@ Where $w(v_{self})$ is the weight of the atom itself. With this the random walk 
     3. The delta is propagated back up the tree to update parent aggregate weights.
 
 </v-clicks>
+
 ---
+
 # Implementation Overview
 
 Using PathMap as a Sampling Tree for MORK Atomspace
@@ -752,6 +754,41 @@ layout: center
 class: text-center
 ---
 
+# Updating Weights
+## Weights updates on recurrent transactions
+
+---
+layout: default
+---
+
+    
+# Implementing Sink
+
+<v-clicks>
+    
+A sink for WAS is implemented using a separate PathMap for weighted atoms. 
+    
+</v-clicks>
+
+<v-clicks>
+    
+```lisp {all|0-3|4-8|7|all}
+(foo 1) (foo 2) (foo 3)  
+(bar x) (bar y) (bar 1) 
+(baz P) (baz Q) (baz R)  
+
+(exec 0 (, 
+    (bar $x) (foo $x) ) 
+    (O (ws 7 (bar $x))) 
+) 
+```
+</v-clicks>
+
+---
+layout: center
+class: text-center
+---
+
 # Future Updates
 ## Planned architectural improvements
 
@@ -1128,6 +1165,7 @@ class: text-center
 - What/Where are these operations (importance updating, freshness de-
 cay, cache eviction, etc.)?
 - Is a single weight sufficient?
+- Who is responsible for the weight delta and how is it determined?
     
 </v-clicks>
 
